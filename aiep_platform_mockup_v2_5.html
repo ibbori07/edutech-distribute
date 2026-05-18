@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIEP 유통플랫폼 – 반응형 목업</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+/* ══════════════════════════════════════
+   RESET & TOKENS
+══════════════════════════════════════ */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --brand:#3B6EA5;--brand-h:#2A527D;--brand-lt:#EDF3FA;
+  --hero-bg:#2C4A6E;
+  --g50:#F4F5F6;--g100:#ECEEF0;--g200:#DDE1E5;--g300:#C8CDD3;
+  --g400:#B0B7BF;--g500:#8E969F;--g600:#5F6B78;--g700:#3D4751;--g900:#1E2530;
+  --ok:#2A8F5F;--err:#C93535;--warn-bg:#FEF3C7;--warn-txt:#854F0B;
+  --r:8px;--rl:12px;--rxl:16px;
+}
+html,body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Pretendard,sans-serif;background:#ECEEF0;color:var(--g900);min-height:100vh}
+
+/* ══════════════════════════════════════
+   DEMO TOOLBAR  (navigator outside the mockup)
+══════════════════════════════════════ */
+.toolbar{background:#fff;border-bottom:1px solid var(--g200);padding:10px 20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:100}
+.tb-logo{font-size:13px;font-weight:700;color:var(--brand);margin-right:8px}
+.tb-btn{padding:5px 14px;border-radius:100px;border:1px solid var(--g300);background:#fff;font-size:12px;font-weight:600;cursor:pointer;color:var(--g700);transition:all .15s;white-space:nowrap}
+.tb-btn.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+.tb-divider{width:1px;height:20px;background:var(--g200);margin:0 4px}
+.tb-hint{font-size:11px;color:var(--g500);margin-left:auto}
+@media(max-width:600px){.tb-hint{display:none}}
+
+/* ══════════════════════════════════════
+   SCREEN VISIBILITY
+══════════════════════════════════════ */
+.page{display:none}
+.page.active{display:block}
+
+/* ══════════════════════════════════════
+   ── GNB (shared base, responsive)
+══════════════════════════════════════ */
+.gnb{background:#fff;border-bottom:1px solid var(--g200);position:relative;z-index:50}
+.gnb-inner{display:flex;align-items:center;padding:0 24px;height:60px;gap:4px}
+.gnb-logo{font-size:17px;font-weight:800;color:var(--brand);letter-spacing:-.5px;margin-right:32px;white-space:nowrap;flex-shrink:0}
+.gnb-menus{display:flex;gap:2px;flex:1}
+.gnb-menu{padding:7px 13px;font-size:13px;color:var(--g700);border-radius:var(--r);cursor:pointer;white-space:nowrap;font-weight:500;display:flex;align-items:center;gap:3px}
+.gnb-menu:hover{background:var(--g100)}
+.gnb-right{display:flex;align-items:center;gap:6px;margin-left:auto;flex-shrink:0}
+.gnb-btn{padding:7px 14px;border-radius:var(--r);border:1px solid var(--g300);background:#fff;font-size:12px;cursor:pointer;color:var(--g700);font-weight:600;white-space:nowrap}
+.gnb-btn:hover{background:var(--g50)}
+.gnb-btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.gnb-btn.primary:hover{background:var(--brand-h)}
+.gnb-hamburger{display:none;width:36px;height:36px;align-items:center;justify-content:center;border-radius:var(--r);cursor:pointer;color:var(--g700);border:1px solid var(--g200);background:#fff;flex-shrink:0}
+
+/* Mega menu */
+.mega{position:absolute;top:100%;left:0;right:0;background:#fff;border-bottom:1px solid var(--g200);padding:20px 24px;display:none;grid-template-columns:repeat(4,1fr);gap:20px;z-index:40}
+.mega.open{display:grid}
+.mega-col-title{font-size:11px;font-weight:700;color:var(--brand);margin-bottom:8px;letter-spacing:.4px}
+.mega-item{padding:5px 0;font-size:12px;color:var(--g700);cursor:pointer}
+.mega-item:hover{color:var(--brand)}
+
+/* Mobile drawer */
+.mob-drawer{position:absolute;top:100%;left:0;right:0;background:#fff;border-bottom:1px solid var(--g200);padding:12px 16px;display:none;flex-direction:column;gap:2px;z-index:40}
+.mob-drawer.open{display:flex}
+.mob-drawer-item{padding:10px 12px;font-size:14px;color:var(--g900);border-radius:var(--r);cursor:pointer}
+.mob-drawer-item:hover{background:var(--g50)}
+
+/* Personal menu */
+.pmenu{position:absolute;top:calc(100% + 4px);right:24px;width:176px;background:#fff;border:1px solid var(--g200);border-radius:var(--rl);z-index:60;overflow:hidden;display:none}
+.pmenu.open{display:block}
+.pmenu-head{padding:10px 14px;background:var(--g50);border-bottom:1px solid var(--g200);font-size:11px;color:var(--g600)}
+.pmenu-item{padding:10px 14px;font-size:13px;color:var(--g900);display:flex;align-items:center;gap:8px;cursor:pointer;border-bottom:.5px solid var(--g100)}
+.pmenu-item:hover{background:var(--g50)}
+.pmenu-close{padding:8px 14px;font-size:11px;color:var(--g500);cursor:pointer;text-align:right}
+
+/* Responsive GNB breakpoints */
+@media(max-width:900px){
+  .gnb-menus{display:none}
+  .gnb-btn:not(.primary){display:none}
+  .gnb-hamburger{display:flex}
+  .gnb-inner{padding:0 16px}
+}
+@media(max-width:480px){
+  .gnb-logo{font-size:14px;margin-right:0}
+  .gnb-btn.primary{font-size:11px;padding:6px 10px}
+}
+
+/* ══════════════════════════════════════
+   ── HERO + SEARCH
+══════════════════════════════════════ */
+.hero{background:var(--hero-bg);color:#fff;padding:40px 24px 36px}
+.hero-inner{max-width:960px;margin:0 auto}
+.hero-title{font-size:26px;font-weight:800;margin-bottom:6px;line-height:1.3}
+.hero-sub{font-size:14px;opacity:.85;margin-bottom:20px}
+.search-box{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:var(--rl);padding:14px 16px}
+.search-row{display:flex;gap:8px;margin-bottom:12px}
+.search-input-wrap{flex:1;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:var(--r);height:46px;display:flex;align-items:center;padding:0 14px;gap:10px}
+.search-input-wrap input{background:transparent;border:none;outline:none;font-size:14px;color:#fff;flex:1}
+.search-input-wrap input::placeholder{color:rgba(255,255,255,.6)}
+.search-btn{height:46px;padding:0 20px;background:#fff;color:var(--brand-h);border:none;border-radius:var(--r);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.filter-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.filter-label{font-size:11px;color:rgba(255,255,255,.75);font-weight:600;white-space:nowrap}
+.filter-chips{display:flex;gap:5px;flex-wrap:wrap}
+.fchip{padding:4px 11px;border-radius:100px;border:1px solid rgba(255,255,255,.45);font-size:11px;color:rgba(255,255,255,.9);cursor:pointer;transition:all .15s}
+.fchip.active{background:#fff;border-color:#fff;color:var(--brand);font-weight:700}
+.filter-selects{display:flex;gap:6px;margin-left:auto}
+.filter-select{border:1px solid rgba(255,255,255,.35);border-radius:var(--r);height:28px;padding:0 8px;font-size:11px;color:#fff;background:rgba(255,255,255,.15);cursor:pointer}
+.hero-tags{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.hero-tag-label{font-size:11px;color:rgba(255,255,255,.65)}
+.hero-tag{font-size:11px;color:#fff;opacity:.82;cursor:pointer}
+
+@media(max-width:768px){
+  .hero{padding:24px 16px 20px}
+  .hero-title{font-size:18px}
+  .hero-sub{font-size:12px;margin-bottom:14px}
+  .search-row{gap:6px}
+  .search-input-wrap{height:40px}
+  .search-btn{height:40px;padding:0 14px;font-size:12px}
+  .filter-selects{display:none}
+  .search-box{padding:10px 12px}
+}
+@media(max-width:480px){
+  .hero-title{font-size:16px}
+}
+
+/* ══════════════════════════════════════
+   ── CONTENT AREA
+══════════════════════════════════════ */
+.content{background:var(--g50);padding:32px 24px}
+.content-inner{max-width:1120px;margin:0 auto}
+.section{margin-bottom:36px}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-title{font-size:17px;font-weight:700;color:var(--g900);display:flex;align-items:center;gap:8px}
+.section-title i{font-size:20px;color:var(--brand)}
+.section-more{font-size:12px;color:var(--brand);cursor:pointer;display:flex;align-items:center;gap:3px}
+
+/* Card grid – responsive */
+.card-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.svc-card{background:#fff;border:1px solid var(--g200);border-radius:var(--rl);overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s}
+.svc-card:hover{border-color:var(--brand);transform:translateY(-2px)}
+.svc-thumb{height:110px;background:var(--g100);display:flex;align-items:center;justify-content:center}
+.svc-thumb i{font-size:38px}
+.svc-info{padding:11px 12px}
+.svc-name{font-size:13px;font-weight:700;color:var(--g900);margin-bottom:3px}
+.svc-cat{font-size:11px;color:var(--g500)}
+
+/* Company grid */
+.co-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.co-card{background:#fff;border:1px solid var(--g200);border-radius:var(--r);height:58px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--g700);cursor:pointer;transition:all .15s}
+.co-card:hover{border-color:var(--brand);background:var(--brand-lt);color:var(--brand)}
+
+@media(max-width:1024px){.card-grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:768px){
+  .content{padding:20px 16px}
+  .card-grid{grid-template-columns:repeat(3,1fr);gap:10px}
+  .svc-thumb{height:90px}
+  .svc-thumb i{font-size:30px}
+  .section-title{font-size:14px}
+}
+@media(max-width:480px){
+  .card-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .svc-thumb{height:80px}
+  .svc-thumb i{font-size:26px}
+  .svc-name{font-size:12px}
+  .co-grid{grid-template-columns:repeat(3,1fr)}
+}
+
+/* ══════════════════════════════════════
+   ── FOOTER
+══════════════════════════════════════ */
+.footer{background:var(--g900);padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.footer-links{display:flex;gap:16px;flex-wrap:wrap}
+.footer-link{font-size:11px;color:var(--g500);cursor:pointer}
+.footer-copy{font-size:11px;color:var(--g600)}
+@media(max-width:480px){
+  .footer{flex-direction:column;align-items:flex-start;padding:16px}
+  .footer-links{gap:10px}
+}
+
+/* ══════════════════════════════════════
+   ── MOBILE BOTTOM BAR
+══════════════════════════════════════ */
+.bottombar{display:none;height:56px;background:#fff;border-top:1px solid var(--g200);position:sticky;bottom:0;z-index:50}
+.bottombar-inner{display:flex;height:100%}
+.bb-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:var(--g500);font-size:9px}
+.bb-item i{font-size:22px}
+.bb-item.active{color:var(--brand)}
+@media(max-width:768px){.bottombar{display:block}}
+
+/* ══════════════════════════════════════
+   ── STEP BAR
+══════════════════════════════════════ */
+.stepbar{background:#fff;border-bottom:1px solid var(--g200);padding:16px 24px;display:flex;align-items:center;justify-content:center}
+.step{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0}
+.step-dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--g300);background:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--g500)}
+.step.active .step-dot{border-color:var(--brand);background:var(--brand);color:#fff}
+.step.done .step-dot{border-color:var(--ok);background:var(--ok);color:#fff}
+.step-label{font-size:11px;color:var(--g500);white-space:nowrap}
+.step.active .step-label{color:var(--brand);font-weight:700}
+.step.done .step-label{color:var(--ok)}
+.step-line{flex:1;height:2px;background:var(--g200);margin:0 8px;margin-bottom:16px;max-width:80px}
+.step-line.done{background:var(--ok)}
+@media(max-width:480px){
+  .stepbar{padding:12px 12px}
+  .step-dot{width:26px;height:26px;font-size:10px}
+  .step-label{font-size:9px}
+  .step-line{max-width:28px;margin:0 4px;margin-bottom:14px}
+}
+
+/* ══════════════════════════════════════
+   ── BREADCRUMB
+══════════════════════════════════════ */
+.breadcrumb{font-size:12px;color:var(--g500);padding:10px 24px;border-bottom:1px solid var(--g100)}
+.breadcrumb span{color:var(--brand)}
+@media(max-width:480px){.breadcrumb{padding:8px 16px;font-size:11px}}
+
+/* ══════════════════════════════════════
+   ── FORM LAYOUT  (사이드바 제거, 단순 래퍼)
+══════════════════════════════════════ */
+.form-layout{display:block;max-width:680px;margin:0 auto;padding:0 24px 40px}
+.form-main{display:flex;flex-direction:column;min-width:0}
+.form-body{flex:1;padding:28px 0}
+.form-title{font-size:18px;font-weight:700;color:var(--g900);margin-bottom:20px}
+
+@media(max-width:768px){
+  .form-layout{padding:0 16px 32px}
+  .form-body{padding:20px 0}
+  .form-title{font-size:15px;margin-bottom:14px}
+}
+
+/* ── Form fields */
+.fg{margin-bottom:18px}
+.fl{font-size:13px;font-weight:600;color:var(--g700);margin-bottom:5px;display:flex;align-items:center;gap:4px}
+.req{color:var(--err);font-size:11px}
+.fi{width:100%;border:1px solid var(--g300);border-radius:var(--r);height:42px;padding:0 12px;font-size:13px;color:var(--g900);background:#fff;outline:none;transition:border-color .15s}
+.fi:focus{border-color:var(--brand)}
+.frow{display:flex;gap:8px;align-items:flex-start}
+.frow .fi{flex:1;min-width:0}
+.btn-req{height:42px;padding:0 14px;background:var(--brand);color:#fff;border:none;border-radius:var(--r);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn-req.sec{background:#fff;color:var(--brand);border:1.5px solid var(--brand)}
+.hint{font-size:11px;color:var(--g500);margin-top:3px;line-height:1.5}
+.hint.ok{color:var(--ok)}
+.hint.err{color:var(--err)}
+.pw-wrap{position:relative}
+.pw-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--g500);font-size:15px;padding:0;display:flex;align-items:center}
+
+/* ── Term items */
+.term-item{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border:1px solid var(--g200);border-radius:var(--r);margin-bottom:8px;cursor:pointer;background:#fff;transition:all .15s}
+.term-item:hover{border-color:var(--brand);background:var(--brand-lt)}
+.term-check{width:20px;height:20px;border-radius:4px;border:2px solid var(--g300);background:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+.term-check.checked{background:var(--ok);border-color:var(--ok);color:#fff}
+.term-name{font-size:13px;color:var(--g900);font-weight:500}
+.term-badge{font-size:10px;padding:2px 7px;border-radius:100px;background:#FEF3C7;color:#92400E;font-weight:600}
+.term-badge.opt{background:var(--g100);color:var(--g600)}
+
+/* ── Info panels */
+.panel{padding:12px 14px;border-radius:var(--r);font-size:12px;line-height:1.7;margin-bottom:14px}
+.panel.blue{background:var(--brand-lt);color:var(--brand-h)}
+.panel.yellow{background:var(--warn-bg);color:var(--warn-txt)}
+.panel.gray{background:var(--g50);color:var(--g600);border:1px solid var(--g200)}
+
+/* ── Auth card */
+.auth-card{border:1px solid var(--g200);border-radius:var(--rl);padding:18px;margin-bottom:12px;cursor:pointer;transition:all .15s}
+.auth-card:hover{border-color:var(--brand);background:var(--brand-lt)}
+.auth-logos{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.auth-logo{font-size:11px;padding:3px 8px;background:var(--g100);border-radius:100px;color:var(--g700)}
+
+/* ── Button area */
+.btn-area{padding:14px 0;display:flex;gap:8px;background:#fff}
+@media(max-width:480px){.btn-area{padding:10px 0}}
+.btn-primary{flex:2;height:46px;background:var(--brand);color:#fff;border:none;border-radius:var(--r);font-size:14px;font-weight:700;cursor:pointer;transition:background .15s}
+.btn-primary:disabled{background:var(--g300);cursor:not-allowed}
+.btn-primary:not(:disabled):hover{background:var(--brand-h)}
+.btn-cancel{flex:1;height:46px;background:#fff;color:var(--g700);border:1px solid var(--g300);border-radius:var(--r);font-size:14px;cursor:pointer}
+.btn-cancel:hover{background:var(--g50)}
+
+/* ── 모달 팝업 (약관 상세 — PC & 모바일 공통) */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-backdrop.open{display:flex}
+.modal-box{background:#fff;border-radius:var(--rl);width:100%;max-width:520px;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 8px 32px rgba(0,0,0,.18)}
+.modal-head{padding:18px 20px 14px;border-bottom:1px solid var(--g200);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.modal-title{font-size:15px;font-weight:700;color:var(--g900)}
+.modal-close{width:28px;height:28px;border:none;background:var(--g100);border-radius:50%;cursor:pointer;font-size:16px;color:var(--g600);display:flex;align-items:center;justify-content:center;line-height:1}
+.modal-close:hover{background:var(--g200)}
+.modal-body{flex:1;overflow-y:auto;padding:18px 20px;font-size:13px;color:var(--g700);line-height:1.85}
+.modal-foot{padding:14px 20px;border-top:1px solid var(--g200);display:flex;gap:8px;flex-shrink:0}
+@media(max-width:480px){
+  .modal-backdrop{padding:0;align-items:flex-end}
+  .modal-box{border-radius:var(--rl) var(--rl) 0 0;max-height:80vh}
+}
+
+/* ── Success */
+.success-body{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 0;text-align:center;flex:1}
+.success-icon{width:68px;height:68px;background:#DCFCE7;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.success-title{font-size:20px;font-weight:800;margin-bottom:6px}
+.success-sub{font-size:13px;color:var(--g600);line-height:1.7;margin-bottom:20px}
+.success-id{font-size:13px;font-weight:600;color:var(--g700);background:var(--g100);padding:8px 18px;border-radius:var(--r);margin-bottom:24px}
+.success-btns{display:flex;gap:10px}
+@media(max-width:480px){
+  .success-body{padding:36px 0}
+  .success-title{font-size:16px}
+  .success-btns{flex-direction:column;width:100%}
+  .success-btns .btn-cancel,.success-btns .btn-primary{flex:unset;width:100%;height:42px}
+}
+
+/* radio */
+.radio-group{display:flex;gap:14px;margin-top:5px}
+.radio-group label{display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer}
+.notice-box{padding:12px 14px;background:var(--g50);border-radius:var(--r);font-size:11px;color:var(--g600);line-height:1.6;margin-top:8px;border:1px solid var(--g200)}
+.section-divider-h{height:2px;background:var(--g200);margin:16px 0}
+.sub-section-title{font-size:12px;font-weight:700;color:var(--g700);padding-bottom:8px;border-bottom:1px solid var(--g200);margin-bottom:16px}
+
+/* ══════════════════════════════════════
+   ── NOTICE & FAQ
+══════════════════════════════════════ */
+.notice-faq-wrap{background:#fff;border-top:1px solid var(--g200)}
+.notice-faq-inner{max-width:1120px;margin:0 auto;padding:32px 24px;display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:stretch}
+.nf-col{display:flex;flex-direction:column;border:1px solid var(--g200);border-radius:var(--rl);overflow:hidden}
+.nf-col-head{padding:16px 20px;border-bottom:1px solid var(--g200);background:var(--g50)}
+.nf-section-title{font-size:15px;font-weight:700;color:var(--g900);display:flex;align-items:center;gap:8px;margin:0}
+.nf-section-title i{font-size:18px;color:var(--brand)}
+.nf-more{margin-left:auto;font-size:12px;color:var(--brand);cursor:pointer;font-weight:500;display:flex;align-items:center;gap:3px}
+.nf-col-body{flex:1;padding:0 20px;display:flex;flex-direction:column}
+/* Notice list */
+.notice-list{display:flex;flex-direction:column;flex:1}
+.notice-item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--g100);cursor:pointer;flex:1}
+.notice-item:last-child{border-bottom:none}
+.notice-item:hover .notice-title{color:var(--brand)}
+.notice-badge{font-size:10px;padding:2px 7px;border-radius:4px;font-weight:600;white-space:nowrap;flex-shrink:0}
+.notice-badge.new{background:#EDF3FA;color:var(--brand)}
+.notice-badge.imp{background:#FEF3C7;color:#854F0B}
+.notice-badge.gen{background:var(--g100);color:var(--g600)}
+.notice-title{font-size:13px;color:var(--g900);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notice-date{font-size:11px;color:var(--g500);flex-shrink:0}
+/* FAQ accordion */
+.faq-list{display:flex;flex-direction:column;gap:8px;padding:16px 0;flex:1}
+.faq-item{border:1px solid var(--g200);border-radius:var(--r);overflow:hidden;transition:border-color .15s}
+.faq-item.open{border-color:var(--brand)}
+.faq-q{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;background:#fff}
+.faq-q:hover{background:var(--g50)}
+.faq-q-mark{width:22px;height:22px;border-radius:50%;background:var(--brand-lt);color:var(--brand);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.faq-q-text{font-size:13px;color:var(--g900);font-weight:500;flex:1}
+.faq-chevron{font-size:16px;color:var(--g500);transition:transform .2s;flex-shrink:0}
+.faq-item.open .faq-chevron{transform:rotate(180deg);color:var(--brand)}
+.faq-a{display:none;padding:0 14px 14px 46px;font-size:12px;color:var(--g600);line-height:1.75;background:#fff}
+.faq-item.open .faq-a{display:block}
+
+@media(max-width:900px){
+  .notice-faq-inner{grid-template-columns:1fr;gap:16px;padding:24px 16px}
+  .nf-col{border-radius:var(--r)}
+}
+@media(max-width:480px){
+  .notice-faq-inner{padding:16px;gap:12px}
+  .nf-section-title{font-size:13px}
+  .notice-title{font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════ DEMO TOOLBAR ══════════════════════ -->
+<div class="toolbar">
+  <span class="tb-logo">AIEP 목업</span>
+  <div class="tb-divider"></div>
+  <button class="tb-btn active" onclick="goPage('main',this)">메인</button>
+  <button class="tb-btn" onclick="goPage('terms',this)">약관동의</button>
+  <button class="tb-btn" onclick="goPage('auth',this)">본인인증</button>
+  <button class="tb-btn" onclick="goPage('info',this)">정보입력</button>
+  <button class="tb-btn" onclick="goPage('done',this)">가입완료</button>
+  <span class="tb-hint">창 크기를 조절하면 PC / 모바일 레이아웃이 자동으로 전환됩니다</span>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 1: MAIN
+══════════════════════════════════════ -->
+<div class="page active" id="page-main">
+
+  <!-- GNB -->
+  <nav class="gnb">
+    <div class="gnb-inner">
+      <div class="gnb-logo">AIEP 유통플랫폼</div>
+      <div class="gnb-menus">
+        <div class="gnb-menu" onclick="toggleMega('svc')">서비스 정보 <i class="ti ti-chevron-down" style="font-size:11px" aria-hidden="true"></i></div>
+        <div class="gnb-menu" onclick="toggleMega('biz')">기업 정보 <i class="ti ti-chevron-down" style="font-size:11px" aria-hidden="true"></i></div>
+        <div class="gnb-menu" onclick="toggleMega('share')">나눔 콘텐츠 <i class="ti ti-chevron-down" style="font-size:11px" aria-hidden="true"></i></div>
+        <div class="gnb-menu">공지사항</div>
+        <div class="gnb-menu">FAQ</div>
+      </div>
+      <div class="gnb-right">
+        <button class="gnb-btn" onclick="goPage('terms')">로그인</button>
+        <button class="gnb-btn primary" onclick="goPage('terms')">회원가입</button>
+        <div style="position:relative">
+          <button class="gnb-btn" onclick="togglePMenu()" style="display:flex;align-items:center;gap:4px"><i class="ti ti-user" style="font-size:15px" aria-hidden="true"></i> 내 정보</button>
+          <div class="pmenu" id="pmenu">
+            <div class="pmenu-head">로그인해 주세요.</div>
+            <div class="pmenu-item" onclick="goPage('terms');closePMenu()"><i class="ti ti-login" aria-hidden="true"></i>로그인</div>
+            <div class="pmenu-item" onclick="goPage('terms');closePMenu()"><i class="ti ti-user-plus" aria-hidden="true"></i>회원가입</div>
+            <div class="pmenu-close" onclick="closePMenu()">✕ 닫기</div>
+          </div>
+        </div>
+        <div class="gnb-hamburger" onclick="toggleDrawer()" aria-label="메뉴"><i class="ti ti-menu-2" style="font-size:18px" aria-hidden="true"></i></div>
+      </div>
+    </div>
+    <!-- Mega menus -->
+    <div class="mega" id="mega-svc">
+      <div><div class="mega-col-title">에듀테크 서비스</div><div class="mega-item">AI 학습 솔루션</div><div class="mega-item">코딩 교육</div><div class="mega-item">수학·과학</div><div class="mega-item">어학·외국어</div></div>
+      <div><div class="mega-col-title">서비스 분류</div><div class="mega-item">초등 대상</div><div class="mega-item">중등 대상</div><div class="mega-item">고등 대상</div><div class="mega-item">교원 연수</div></div>
+      <div><div class="mega-col-title">신규 서비스</div><div class="mega-item">AIEP 연계 테스트</div><div class="mega-item">이달의 추천</div></div>
+      <div><div class="mega-col-title">도움말</div><div class="mega-item">서비스 이용안내</div><div class="mega-item">교육유통 안내</div></div>
+    </div>
+    <div class="mega" id="mega-biz">
+      <div><div class="mega-col-title">기업 목록</div><div class="mega-item">전체 기업</div><div class="mega-item">스타트업</div><div class="mega-item">중견·대기업</div></div>
+      <div><div class="mega-col-title">기업 정보</div><div class="mega-item">기업 등록 안내</div><div class="mega-item">파트너십 문의</div></div>
+    </div>
+    <div class="mega" id="mega-share">
+      <div><div class="mega-col-title">교사나눔</div><div class="mega-item">수업 자료</div><div class="mega-item">평가 자료</div><div class="mega-item">활동지</div></div>
+      <div><div class="mega-col-title">이용안내</div><div class="mega-item">교사나눔이란?</div><div class="mega-item">자료 등록하기</div></div>
+    </div>
+    <!-- Mobile drawer -->
+    <div class="mob-drawer" id="mob-drawer">
+      <div class="mob-drawer-item">서비스 정보</div>
+      <div class="mob-drawer-item">기업 정보</div>
+      <div class="mob-drawer-item">나눔 콘텐츠</div>
+      <div class="mob-drawer-item">공지사항</div>
+      <div class="mob-drawer-item">FAQ</div>
+      <div style="border-top:1px solid var(--g200);margin:6px 0;padding-top:6px;display:flex;gap:8px">
+        <button class="gnb-btn" style="flex:1" onclick="goPage('terms')">로그인</button>
+        <button class="gnb-btn primary" style="flex:1" onclick="goPage('terms')">회원가입</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-title">교육의 미래를 연결하는<br>에듀테크 유통 플랫폼</div>
+      <div class="hero-sub">검증된 에듀테크 서비스를 찾고, 기업과 학교를 이어줍니다.</div>
+      <div class="search-box">
+        <div class="search-row">
+          <div class="search-input-wrap">
+            <i class="ti ti-search" style="font-size:17px;opacity:.65;color:#fff" aria-hidden="true"></i>
+            <input type="text" placeholder="서비스명, 키워드로 검색하세요...">
+          </div>
+          <button class="search-btn">검색</button>
+        </div>
+        <div class="filter-row">
+          <span class="filter-label">세부 검색 조건</span>
+          <div class="filter-chips">
+            <div class="fchip active">전체</div>
+            <div class="fchip">초등</div>
+            <div class="fchip">중등</div>
+            <div class="fchip">고등</div>
+            <div class="fchip">성인</div>
+            <div class="fchip">교원</div>
+          </div>
+          <div class="filter-selects">
+            <select class="filter-select"><option>과목 전체</option><option>수학</option><option>영어</option><option>과학</option></select>
+            <select class="filter-select"><option>가격 전체</option><option>무료</option><option>유료</option></select>
+          </div>
+        </div>
+      </div>
+      <div class="hero-tags">
+        <span class="hero-tag-label">인기 검색</span>
+        <span class="hero-tag">AI학습</span>
+        <span class="hero-tag">코딩교육</span>
+        <span class="hero-tag">수학</span>
+        <span class="hero-tag">영어회화</span>
+        <span class="hero-tag">과학실험</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+    <div class="content-inner">
+
+      <!-- 에듀테크 서비스 -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title"><i class="ti ti-device-laptop" aria-hidden="true"></i>에듀테크 서비스</div>
+          <div class="section-more">전체보기 <i class="ti ti-arrow-right" style="font-size:13px" aria-hidden="true"></i></div>
+        </div>
+        <div class="card-grid">
+          <div class="svc-card"><div class="svc-thumb"><i class="ti ti-robot" style="color:var(--brand)" aria-hidden="true"></i></div><div class="svc-info"><div class="svc-name">AI튜터 솔루션</div><div class="svc-cat">수학·과학 / 초등~고등</div></div></div>
+          <div class="svc-card"><div class="svc-thumb"><i class="ti ti-message-dots" style="color:#0F6E56" aria-hidden="true"></i></div><div class="svc-info"><div class="svc-name">스피킹 AI</div><div class="svc-cat">어학·외국어 / 전체</div></div></div>
+          <div class="svc-card"><div class="svc-thumb"><i class="ti ti-book" style="color:#993556" aria-hidden="true"></i></div><div class="svc-info"><div class="svc-name">디지털 독서 플랫폼</div><div class="svc-cat">국어·독서 / 초등</div></div></div>
+          <div class="svc-card"><div class="svc-thumb"><i class="ti ti-code" style="color:#BA7517" aria-hidden="true"></i></div><div class="svc-info"><div class="svc-name">코딩 클래스</div><div class="svc-cat">SW교육 / 중등~고등</div></div></div>
+          <div class="svc-card"><div class="svc-thumb"><i class="ti ti-microscope" style="color:#639922" aria-hidden="true"></i></div><div class="svc-info"><div class="svc-name">과학실험 VR</div><div class="svc-cat">과학 / 중등</div></div></div>
+        </div>
+      </div>
+
+      <!-- 교사나눔 -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title"><i class="ti ti-heart" aria-hidden="true"></i>교사나눔 콘텐츠</div>
+          <div class="section-more">전체보기 <i class="ti ti-arrow-right" style="font-size:13px" aria-hidden="true"></i></div>
+        </div>
+        <div class="card-grid">
+          <div class="svc-card"><div class="svc-thumb"><i class="ti ti-file-text" style="color:var(--brand)" aria-hidden="true"></i></div><div class="svc-info"><div class="svc-name">수업 자료 모음</div><div class="svc-cat">나눔 · 수업</div></div></div>
+          <div class="svc-card"><div class="svc-thumb"><i class="ti ti-palette" style="color:#993556" aria-hidden="true"></i></div><div class="svc-info"><div class="svc-name">미술 활동지</div><div class="svc-cat">나눔 · 예술</div></div></div>
+          <div class="svc-card"><div class="svc-thumb"><i class="ti ti-flask" style="color:#639922" aria-hidden="true"></i></div><div class="svc-info"><div class="svc-name">과학 탐구 활동</div><div class="svc-cat">나눔 · 과학</div></div></div>
+          <div class="svc-card"><div class="svc-thumb"><i class="ti ti-calculator" style="color:#BA7517" aria-hidden="true"></i></div><div class="svc-info"><div class="svc-name">수학 형성평가지</div><div class="svc-cat">나눔 · 수학</div></div></div>
+          <div class="svc-card"><div class="svc-thumb"><i class="ti ti-music" style="color:#0F6E56" aria-hidden="true"></i></div><div class="svc-info"><div class="svc-name">음악 수업 자료</div><div class="svc-cat">나눔 · 예술</div></div></div>
+        </div>
+      </div>
+
+      <!-- 등록 기업 -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title"><i class="ti ti-building" aria-hidden="true"></i>등록 기업</div>
+          <div class="section-more">전체보기 <i class="ti ti-arrow-right" style="font-size:13px" aria-hidden="true"></i></div>
+        </div>
+        <div class="co-grid">
+          <div class="co-card">㈜에이아이에듀</div>
+          <div class="co-card">에듀테크코리아</div>
+          <div class="co-card">스마트학습㈜</div>
+          <div class="co-card">클래스룸AI</div>
+          <div class="co-card">런닝소프트</div>
+          <div class="co-card">미래교육㈜</div>
+          <div class="co-card">디지털캠퍼스</div>
+          <div class="co-card">에듀원플러스</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 공지사항 & FAQ -->
+  <div class="notice-faq-wrap">
+    <div class="notice-faq-inner">
+
+      <!-- 공지사항 -->
+      <div class="nf-col">
+        <div class="nf-col-head">
+          <div class="nf-section-title">
+            <i class="ti ti-speakerphone" aria-hidden="true"></i>공지사항
+            <span class="nf-more">전체보기 <i class="ti ti-arrow-right" style="font-size:11px" aria-hidden="true"></i></span>
+          </div>
+        </div>
+        <div class="nf-col-body">
+          <div class="notice-list">
+            <div class="notice-item">
+              <span class="notice-badge new">NEW</span>
+              <span class="notice-title">2025년 하반기 에듀테크 서비스 등록 신청 안내</span>
+              <span class="notice-date">2025.07.10</span>
+            </div>
+            <div class="notice-item">
+              <span class="notice-badge imp">중요</span>
+              <span class="notice-title">개인정보 처리방침 개정 안내 (2025.07.01 시행)</span>
+              <span class="notice-date">2025.06.28</span>
+            </div>
+            <div class="notice-item">
+              <span class="notice-badge new">NEW</span>
+              <span class="notice-title">교사나눔 콘텐츠 저작권 가이드라인 업데이트</span>
+              <span class="notice-date">2025.06.20</span>
+            </div>
+            <div class="notice-item">
+              <span class="notice-badge gen">일반</span>
+              <span class="notice-title">AIEP 유통플랫폼 서버 정기 점검 안내 (6월)</span>
+              <span class="notice-date">2025.06.10</span>
+            </div>
+            <div class="notice-item">
+              <span class="notice-badge gen">일반</span>
+              <span class="notice-title">2025년 상반기 에듀테크 우수 기업 선정 결과 발표</span>
+              <span class="notice-date">2025.05.30</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 자주 묻는 질문 -->
+      <div class="nf-col">
+        <div class="nf-col-head">
+          <div class="nf-section-title">
+            <i class="ti ti-help-circle" aria-hidden="true"></i>자주 묻는 질문
+            <span class="nf-more">전체보기 <i class="ti ti-arrow-right" style="font-size:11px" aria-hidden="true"></i></span>
+          </div>
+        </div>
+        <div class="nf-col-body">
+          <div class="faq-list">
+            <div class="faq-item open" id="faq-0">
+              <div class="faq-q" onclick="toggleFaq(0)">
+                <div class="faq-q-mark">Q</div>
+                <div class="faq-q-text">회원가입은 어떻게 하나요?</div>
+                <i class="ti ti-chevron-down faq-chevron" aria-hidden="true"></i>
+              </div>
+              <div class="faq-a">우측 상단 '회원가입' 버튼을 클릭한 후 약관동의 → 본인인증 → 정보입력 순서로 진행하시면 됩니다. 본인인증은 행정안전부 제공 간편인증 솔루션을 통해 이루어집니다.</div>
+            </div>
+            <div class="faq-item" id="faq-1">
+              <div class="faq-q" onclick="toggleFaq(1)">
+                <div class="faq-q-mark">Q</div>
+                <div class="faq-q-text">에듀테크 서비스 등록은 어떻게 신청하나요?</div>
+                <i class="ti ti-chevron-down faq-chevron" aria-hidden="true"></i>
+              </div>
+              <div class="faq-a">회원가입 후 '기업 정보 → 기업 등록 안내' 메뉴를 통해 신청하실 수 있습니다. 서비스 심사 후 승인이 완료되면 플랫폼에 등록됩니다.</div>
+            </div>
+            <div class="faq-item" id="faq-2">
+              <div class="faq-q" onclick="toggleFaq(2)">
+                <div class="faq-q-mark">Q</div>
+                <div class="faq-q-text">교사나눔 콘텐츠는 누구나 등록할 수 있나요?</div>
+                <i class="ti ti-chevron-down faq-chevron" aria-hidden="true"></i>
+              </div>
+              <div class="faq-a">교원 회원으로 가입하신 분이라면 누구든지 수업 자료, 활동지, 평가지 등을 등록하실 수 있습니다. 저작권 가이드라인을 반드시 확인해 주세요.</div>
+            </div>
+            <div class="faq-item" id="faq-3">
+              <div class="faq-q" onclick="toggleFaq(3)">
+                <div class="faq-q-mark">Q</div>
+                <div class="faq-q-text">서비스 이용 요금이 있나요?</div>
+                <i class="ti ti-chevron-down faq-chevron" aria-hidden="true"></i>
+              </div>
+              <div class="faq-a">플랫폼 가입 및 기본 서비스 조회는 무료입니다. 일부 에듀테크 서비스는 제공 기업의 정책에 따라 별도 이용 요금이 발생할 수 있습니다.</div>
+            </div>
+            <div class="faq-item" id="faq-4">
+              <div class="faq-q" onclick="toggleFaq(4)">
+                <div class="faq-q-mark">Q</div>
+                <div class="faq-q-text">비밀번호를 잊어버렸을 때는 어떻게 하나요?</div>
+                <i class="ti ti-chevron-down faq-chevron" aria-hidden="true"></i>
+              </div>
+              <div class="faq-a">로그인 화면의 '비밀번호 찾기'를 클릭하시면 가입 시 등록하신 이메일 또는 휴대전화로 임시 비밀번호를 발송해 드립니다.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-links">
+      <span class="footer-link">이용약관</span>
+      <span class="footer-link">개인정보처리방침</span>
+      <span class="footer-link">운영정책</span>
+      <span class="footer-link">패밀리사이트</span>
+    </div>
+    <div class="footer-copy">© 2025 AIEP 유통플랫폼. All rights reserved.</div>
+  </div>
+
+  <!-- MOBILE BOTTOM BAR -->
+  <div class="bottombar">
+    <div class="bottombar-inner">
+      <div class="bb-item active"><i class="ti ti-home" aria-hidden="true"></i><span>홈</span></div>
+      <div class="bb-item"><i class="ti ti-apps" aria-hidden="true"></i><span>서비스</span></div>
+      <div class="bb-item"><i class="ti ti-heart" aria-hidden="true"></i><span>나눔</span></div>
+      <div class="bb-item" onclick="goPage('terms')"><i class="ti ti-user-plus" aria-hidden="true"></i><span>회원가입</span></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     PAGE 2: 약관동의
+══════════════════════════════════════ -->
+<div class="page" id="page-terms">
+  <nav class="gnb"><div class="gnb-inner"><div class="gnb-logo">AIEP 유통플랫폼</div><div style="font-size:13px;color:var(--g500);margin-left:auto">회원가입</div></div></nav>
+  <div class="stepbar">
+    <div class="step active"><div class="step-dot">1</div><div class="step-label">약관동의</div></div>
+    <div class="step-line"></div>
+    <div class="step"><div class="step-dot">2</div><div class="step-label">본인인증</div></div>
+    <div class="step-line"></div>
+    <div class="step"><div class="step-dot">3</div><div class="step-label">정보입력</div></div>
+    <div class="step-line"></div>
+    <div class="step"><div class="step-dot">4</div><div class="step-label">가입완료</div></div>
+  </div>
+  <div class="breadcrumb">홈 › <span>회원가입</span> › 약관동의</div>
+  <div class="form-layout">
+    <div class="form-main">
+      <div class="form-body">
+        <div class="form-title">약관에 동의해 주세요</div>
+        <div class="term-item" onclick="openTermModal('t1')">
+          <div style="display:flex;align-items:center;gap:10px"><div class="term-check" id="pc-tc-t1"></div><div class="term-name">[필수] 홈페이지 이용약관 동의서</div></div>
+          <div style="display:flex;align-items:center;gap:6px"><div class="term-badge">필수</div><i class="ti ti-chevron-right" style="font-size:15px;color:var(--g400)" aria-hidden="true"></i></div>
+        </div>
+        <div class="term-item" onclick="openTermModal('t2')">
+          <div style="display:flex;align-items:center;gap:10px"><div class="term-check" id="pc-tc-t2"></div><div class="term-name">[필수] 개인정보 수집·이용 목적</div></div>
+          <div style="display:flex;align-items:center;gap:6px"><div class="term-badge">필수</div><i class="ti ti-chevron-right" style="font-size:15px;color:var(--g400)" aria-hidden="true"></i></div>
+        </div>
+        <div class="term-item" onclick="openTermModal('t3')">
+          <div style="display:flex;align-items:center;gap:10px"><div class="term-check" id="pc-tc-t3"></div><div class="term-name">[선택] 마케팅 정보 수신 동의</div></div>
+          <div style="display:flex;align-items:center;gap:6px"><div class="term-badge opt">선택</div><i class="ti ti-chevron-right" style="font-size:15px;color:var(--g400)" aria-hidden="true"></i></div>
+        </div>
+        <div class="panel gray">필수 항목에 모두 동의해야 다음 단계로 진행할 수 있습니다.</div>
+      </div>
+      <div class="btn-area">
+        <button class="btn-cancel" onclick="goPage('main')">취소</button>
+        <button class="btn-primary" id="terms-next-btn" disabled onclick="goPage('auth')">다음 ▶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 약관 모달 (전역 – 모든 페이지에서 사용) -->
+<div class="modal-backdrop" id="term-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title" id="modal-title">이용약관 상세</div>
+      <button class="modal-close" onclick="closeTermModal()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot">
+      <button class="btn-cancel" style="flex:1;height:42px" onclick="closeTermModal()">취소</button>
+      <button class="btn-primary" style="flex:2;height:42px" onclick="agreeTermModal()">동의하기</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     PAGE 3: 본인인증
+══════════════════════════════════════ -->
+<div class="page" id="page-auth">
+  <nav class="gnb"><div class="gnb-inner"><div class="gnb-logo">AIEP 유통플랫폼</div><div style="font-size:13px;color:var(--g500);margin-left:auto">회원가입</div></div></nav>
+  <div class="stepbar">
+    <div class="step done"><div class="step-dot"><i class="ti ti-check" style="font-size:12px" aria-hidden="true"></i></div><div class="step-label">약관동의</div></div>
+    <div class="step-line done"></div>
+    <div class="step active"><div class="step-dot">2</div><div class="step-label">본인인증</div></div>
+    <div class="step-line"></div>
+    <div class="step"><div class="step-dot">3</div><div class="step-label">정보입력</div></div>
+    <div class="step-line"></div>
+    <div class="step"><div class="step-dot">4</div><div class="step-label">가입완료</div></div>
+  </div>
+  <div class="breadcrumb">홈 › <span>회원가입</span> › 본인인증</div>
+  <div class="form-layout">
+    <div class="form-main">
+      <div class="form-body">
+        <div class="form-title">본인인증을 진행해 주세요</div>
+        <div style="font-size:13px;color:var(--g600);margin-bottom:18px;line-height:1.75">행정안전부 제공 간편인증 솔루션을 통해 본인인증을 진행합니다.<br>인증기관에서 발급받은 인증서가 있어야 간편인증 이용이 가능합니다.</div>
+        <div class="auth-card" onclick="goPage('info')">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+            <div style="width:44px;height:44px;background:var(--brand-lt);border-radius:var(--r);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <i class="ti ti-shield-check" style="font-size:22px;color:var(--brand)" aria-hidden="true"></i>
+            </div>
+            <div>
+              <div style="font-size:14px;font-weight:700;color:var(--g900)">간편인증</div>
+              <div style="font-size:11px;color:var(--g500)">행정안전부 제공 인증 솔루션</div>
+            </div>
+          </div>
+          <div class="auth-logos">
+            <span class="auth-logo">카카오톡</span><span class="auth-logo">페이코</span><span class="auth-logo">통신사패스</span><span class="auth-logo">KB모바일</span><span class="auth-logo">삼성패스</span><span class="auth-logo">네이버</span><span class="auth-logo">신한은행</span><span class="auth-logo">토스</span><span class="auth-logo">뱅크샐러드</span><span class="auth-logo">하나은행</span><span class="auth-logo">농협</span>
+          </div>
+        </div>
+        <div class="panel yellow"><strong>인증 후 자동 입력:</strong> 이름, 성별, 생년월일이 본인인증 결과로 자동 등록됩니다.</div>
+      </div>
+      <div class="btn-area">
+        <button class="btn-cancel" onclick="goPage('terms')">이전</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     PAGE 4: 정보입력
+══════════════════════════════════════ -->
+<div class="page" id="page-info">
+  <nav class="gnb"><div class="gnb-inner"><div class="gnb-logo">AIEP 유통플랫폼</div><div style="font-size:13px;color:var(--g500);margin-left:auto">회원가입</div></div></nav>
+  <div class="stepbar">
+    <div class="step done"><div class="step-dot"><i class="ti ti-check" style="font-size:12px" aria-hidden="true"></i></div><div class="step-label">약관동의</div></div>
+    <div class="step-line done"></div>
+    <div class="step done"><div class="step-dot"><i class="ti ti-check" style="font-size:12px" aria-hidden="true"></i></div><div class="step-label">본인인증</div></div>
+    <div class="step-line done"></div>
+    <div class="step active"><div class="step-dot">3</div><div class="step-label">정보입력</div></div>
+    <div class="step-line"></div>
+    <div class="step"><div class="step-dot">4</div><div class="step-label">가입완료</div></div>
+  </div>
+  <div class="breadcrumb">홈 › <span>회원가입</span> › 정보입력</div>
+  <div class="form-layout">
+    <div class="form-main">
+      <div class="form-body">
+        <div class="panel blue" style="display:flex;align-items:center;gap:10px;margin-bottom:24px">
+          <i class="ti ti-circle-check" style="font-size:20px;color:var(--ok)" aria-hidden="true"></i>
+          <div><div style="font-weight:700;font-size:13px">본인인증 완료</div><div style="font-size:12px;opacity:.8">홍길동 · 남성 · 1990년 01월 01일</div></div>
+        </div>
+
+        <div class="sub-section-title">▶ 회원 정보</div>
+
+        <div class="fg">
+          <div class="fl">아이디 <span class="req">*</span></div>
+          <div class="frow">
+            <input class="fi" type="text" placeholder="영문소문자+숫자 6~16자" style="min-width:0">
+            <span style="display:flex;align-items:center;font-size:13px;color:var(--g500);flex-shrink:0">@</span>
+            <select class="fi" style="max-width:160px;min-width:0"><option>aiep.go.kr</option></select>
+          </div>
+        </div>
+
+        <div class="fg">
+          <div class="fl">비밀번호 <span class="req">*</span></div>
+          <div class="pw-wrap"><input class="fi" type="password" placeholder="9~16자, 영문+숫자+특수문자" id="pw1" oninput="chkPw()"><button class="pw-toggle" onclick="tglPw('pw1',this)" type="button"><i class="ti ti-eye" aria-hidden="true"></i></button></div>
+          <div class="hint">9~16자, 영문(대/소문자)·숫자·특수문자 모두 포함</div>
+        </div>
+
+        <div class="fg">
+          <div class="fl">비밀번호 확인 <span class="req">*</span></div>
+          <div class="pw-wrap"><input class="fi" type="password" placeholder="비밀번호를 다시 입력" id="pw2" oninput="chkPw()"><button class="pw-toggle" onclick="tglPw('pw2',this)" type="button"><i class="ti ti-eye" aria-hidden="true"></i></button></div>
+          <div id="pw-hint" class="hint"></div>
+        </div>
+
+        <div class="sub-section-title" style="margin-top:8px">▶ 기본 정보</div>
+
+        <div class="fg">
+          <div class="fl">휴대전화 <span class="req">*</span></div>
+          <div class="frow">
+            <input class="fi" type="tel" placeholder="- 제외 숫자만 입력" id="phone-input" style="min-width:0">
+            <button class="btn-req sec" id="phone-btn" onclick="reqPhone()">인증요청</button>
+          </div>
+          <div id="code-row" style="display:none;margin-top:6px" class="frow">
+            <input class="fi" type="text" placeholder="인증번호 입력" id="code-input" style="min-width:0">
+            <button class="btn-req" onclick="verifyPhone()">인증확인</button>
+          </div>
+          <div id="phone-hint" class="hint"></div>
+        </div>
+
+        <div class="fg">
+          <div class="fl">이메일 <span class="req">*</span></div>
+          <div class="frow">
+            <input class="fi" type="email" placeholder="예) aiep@aiep.com" id="email-input" style="min-width:0">
+            <button class="btn-req sec" onclick="reqEmail()">인증요청</button>
+          </div>
+          <div class="hint">정확한 이메일 입력 후 인증요청 버튼을 클릭하세요.</div>
+        </div>
+
+        <div class="fg">
+          <div class="fl">이메일 수신 동의</div>
+          <div class="radio-group"><label><input type="radio" name="email_recv" checked> 동의</label><label><input type="radio" name="email_recv"> 미동의</label></div>
+        </div>
+
+        <div class="fg">
+          <div class="fl">SMS 수신 동의</div>
+          <div class="radio-group"><label><input type="radio" name="sms_recv" checked> 동의</label><label><input type="radio" name="sms_recv"> 미동의</label></div>
+        </div>
+
+        <div class="notice-box">서비스 만족도 조사, 이벤트 안내는 수신 동의 회원에게만 발송됩니다. 아이디·비밀번호 찾기 등 서비스 이용 안내는 수신 동의 여부와 관계없이 발송됩니다.</div>
+      </div>
+      <div class="btn-area">
+        <button class="btn-cancel" onclick="goPage('auth')">취소</button>
+        <button class="btn-primary" onclick="goPage('done')">가입하기 ▶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     PAGE 5: 가입완료
+══════════════════════════════════════ -->
+<div class="page" id="page-done">
+  <nav class="gnb"><div class="gnb-inner"><div class="gnb-logo">AIEP 유통플랫폼</div><div style="font-size:13px;color:var(--g500);margin-left:auto">회원가입</div></div></nav>
+  <div class="stepbar">
+    <div class="step done"><div class="step-dot"><i class="ti ti-check" style="font-size:12px" aria-hidden="true"></i></div><div class="step-label">약관동의</div></div>
+    <div class="step-line done"></div>
+    <div class="step done"><div class="step-dot"><i class="ti ti-check" style="font-size:12px" aria-hidden="true"></i></div><div class="step-label">본인인증</div></div>
+    <div class="step-line done"></div>
+    <div class="step done"><div class="step-dot"><i class="ti ti-check" style="font-size:12px" aria-hidden="true"></i></div><div class="step-label">정보입력</div></div>
+    <div class="step-line done"></div>
+    <div class="step done"><div class="step-dot"><i class="ti ti-check" style="font-size:12px" aria-hidden="true"></i></div><div class="step-label">가입완료</div></div>
+  </div>
+  <div class="form-layout" style="padding-top:0">
+    <div class="form-main">
+      <div class="success-body">
+        <div class="success-icon"><i class="ti ti-circle-check" style="font-size:34px;color:var(--ok)" aria-hidden="true"></i></div>
+        <div class="success-title">회원가입 완료</div>
+        <div class="success-sub">회원가입 절차가 모두 완료되었습니다.<br>AIEP 유통플랫폼을 이용해 주셔서 감사합니다.</div>
+        <div class="success-id">아이디: AIE****@aiep.go.kr</div>
+        <div class="success-btns">
+          <button class="btn-cancel" style="width:140px;height:46px" onclick="goPage('main')">메인으로</button>
+          <button class="btn-primary" style="width:180px;height:46px" onclick="goPage('main')">로그인하기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+/* ─── FAQ accordion ─── */
+function toggleFaq(idx){
+  var item=document.getElementById('faq-'+idx);
+  var wasOpen=item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(function(el){el.classList.remove('open')});
+  if(!wasOpen) item.classList.add('open');
+}
+
+/* ─── Page navigation ─── */
+function goPage(id, btnEl) {
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+  var el = document.getElementById('page-'+id);
+  if(el) el.classList.add('active');
+  document.querySelectorAll('.tb-btn').forEach(function(b){b.classList.remove('active')});
+  var map={main:0,terms:1,auth:2,info:3,done:4};
+  var btns=document.querySelectorAll('.tb-btn');
+  if(btns[map[id]]) btns[map[id]].classList.add('active');
+  window.scrollTo(0,0);
+  closePMenu(); closeDrawer();
+}
+
+/* ─── Mega menus ─── */
+function toggleMega(id) {
+  ['svc','biz','share'].forEach(function(k){
+    var el=document.getElementById('mega-'+k);
+    if(k===id) el.classList.toggle('open');
+    else el.classList.remove('open');
+  });
+}
+
+/* ─── Mobile drawer ─── */
+function toggleDrawer(){document.getElementById('mob-drawer').classList.toggle('open')}
+function closeDrawer(){var d=document.getElementById('mob-drawer');if(d)d.classList.remove('open')}
+
+/* ─── Personal menu ─── */
+function togglePMenu(){document.getElementById('pmenu').classList.toggle('open')}
+function closePMenu(){document.getElementById('pmenu').classList.remove('open')}
+
+/* ─── Filter chips ─── */
+document.querySelectorAll('.fchip').forEach(function(c){
+  c.addEventListener('click',function(){
+    document.querySelectorAll('.fchip').forEach(function(x){x.classList.remove('active')});
+    c.classList.add('active');
+  });
+});
+
+/* ─── Terms 모달 ─── */
+var agreedTerms={t1:false,t2:false,t3:false};
+var currentTermKey=null;
+var termContents={
+  t1:{
+    title:'[필수] 홈페이지 이용약관 동의서',
+    body:'본 약관은 AIEP 유통플랫폼(이하 "서비스")의 이용 조건 및 절차, 이용자와 서비스 제공자의 권리·의무 및 책임사항을 규정함을 목적으로 합니다.<br><br>이용자는 서비스에 가입함으로써 본 약관의 내용에 동의하는 것으로 간주됩니다. 서비스는 이용자의 개인정보를 소중히 다루며 관련 법령을 준수합니다.<br><br>이용자는 서비스를 통해 에듀테크 서비스 정보 조회, 교사나눔 콘텐츠 이용, 기업 정보 열람 등의 서비스를 이용할 수 있습니다.<br><br>제1조 (목적) 본 약관은 서비스의 이용과 관련된 조건, 절차 및 기타 필요한 사항을 규정합니다.<br><br>제2조 (용어의 정의) ① "이용자"라 함은 본 약관에 따라 서비스를 이용하는 회원 및 비회원을 말합니다. ② "회원"이라 함은 서비스에 회원 등록을 한 자를 말합니다.<br><br>제3조 (약관의 효력 및 변경) 본 약관은 서비스 화면에 게시하거나 기타 방법으로 이용자에게 공지함으로써 효력을 발생합니다.'
+  },
+  t2:{
+    title:'[필수] 개인정보 수집·이용 목적',
+    body:'AIEP 유통플랫폼은 다음과 같은 목적으로 개인정보를 수집·이용합니다.<br><br>1. 수집 항목: 이름, 생년월일, 성별, 아이디, 비밀번호, 휴대전화번호, 이메일 주소<br><br>2. 수집·이용 목적: 회원 가입 및 서비스 이용, 본인 확인, 서비스 제공 및 개선, 고객 문의 대응<br><br>3. 보유 및 이용 기간: 회원 탈퇴 시까지. 단, 관련 법령에 따라 일정 기간 보유될 수 있습니다.<br><br>4. 동의 거부 권리: 개인정보 수집·이용에 동의하지 않을 수 있으나, 이 경우 서비스 이용이 제한될 수 있습니다.'
+  },
+  t3:{
+    title:'[선택] 마케팅 정보 수신 동의',
+    body:'AIEP 유통플랫폼은 이용자에게 유용한 서비스 및 이벤트 정보를 제공하기 위해 아래와 같이 마케팅 정보를 발송합니다.<br><br>1. 발송 채널: 이메일, SMS/MMS, 앱 푸시 알림<br><br>2. 발송 내용: 신규 에듀테크 서비스 안내, 이벤트 및 프로모션, 교육 관련 정보<br><br>3. 수신 거부: 마케팅 정보 수신에 동의하지 않아도 기본 서비스 이용이 가능합니다. 수신 동의 후 언제든지 마이페이지에서 수신 거부가 가능합니다.'
+  }
+};
+
+function openTermModal(key){
+  currentTermKey=key;
+  var data=termContents[key];
+  document.getElementById('modal-title').textContent=data.title;
+  document.getElementById('modal-body').innerHTML=data.body;
+  document.getElementById('term-modal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeTermModal(){
+  document.getElementById('term-modal').classList.remove('open');
+  document.body.style.overflow='';
+  currentTermKey=null;
+}
+function agreeTermModal(){
+  if(!currentTermKey) return;
+  agreedTerms[currentTermKey]=true;
+  var chk=document.getElementById('pc-tc-'+currentTermKey);
+  if(chk){chk.innerHTML='<i class="ti ti-check" style="font-size:11px" aria-hidden="true"></i>';chk.classList.add('checked');}
+  closeTermModal();
+  var btn=document.getElementById('terms-next-btn');
+  if(btn) btn.disabled=!(agreedTerms.t1&&agreedTerms.t2);
+}
+// 백드롭 클릭 시 닫기
+document.getElementById('term-modal').addEventListener('click',function(e){
+  if(e.target===this) closeTermModal();
+});
+
+/* ─── Password ─── */
+function chkPw(){
+  var p=document.getElementById('pw1').value;
+  var p2=document.getElementById('pw2').value;
+  var h=document.getElementById('pw-hint');
+  if(!p2){h.textContent='';h.className='hint';return;}
+  if(p===p2){h.textContent='- 비밀번호가 일치합니다.';h.className='hint ok';}
+  else{h.textContent='- 비밀번호가 일치하지 않습니다.';h.className='hint err';}
+}
+function tglPw(id,btn){
+  var i=document.getElementById(id);
+  var s=i.type==='password';
+  i.type=s?'text':'password';
+  btn.innerHTML=s?'<i class="ti ti-eye-off" aria-hidden="true"></i>':'<i class="ti ti-eye" aria-hidden="true"></i>';
+}
+
+/* ─── Phone ─── */
+function reqPhone(){
+  var p=document.getElementById('phone-input').value;
+  if(!p){alert('휴대전화 번호를 입력해 주세요.');return;}
+  document.getElementById('code-row').style.display='flex';
+  document.getElementById('phone-btn').textContent='재인증요청';
+  document.getElementById('phone-hint').textContent='인증번호가 발송되었습니다. (유효시간 5분)';
+  document.getElementById('phone-hint').className='hint ok';
+}
+function verifyPhone(){
+  var c=document.getElementById('code-input').value;
+  var h=document.getElementById('phone-hint');
+  if(c.length>=4){h.textContent='- 인증번호가 일치합니다.';h.className='hint ok';}
+  else{h.textContent='- 인증번호가 일치하지 않습니다. 다시 입력해 주세요.';h.className='hint err';}
+}
+function reqEmail(){
+  var e=document.getElementById('email-input').value;
+  if(!e||!e.includes('@')){alert('이메일 형식으로 입력해 주세요.');return;}
+  alert('인증 메일이 발송되었습니다.\n이메일 확인 후 인증완료 버튼을 클릭해 주세요.');
+}
+
+/* ─── Click outside close ─── */
+document.addEventListener('click',function(e){
+  var pm=document.getElementById('pmenu');
+  if(pm&&!pm.contains(e.target)&&!e.target.closest('[onclick*="togglePMenu"]'))pm.classList.remove('open');
+  var dr=document.getElementById('mob-drawer');
+  if(dr&&!dr.contains(e.target)&&!e.target.closest('[onclick*="toggleDrawer"]'))dr.classList.remove('open');
+  ['mega-svc','mega-biz','mega-share'].forEach(function(id){
+    var m=document.getElementById(id);
+    if(m&&!m.contains(e.target)&&!e.target.closest('.gnb-menu'))m.classList.remove('open');
+  });
+});
+</script>
+</body>
+</html>
